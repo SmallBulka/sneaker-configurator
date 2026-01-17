@@ -1,0 +1,942 @@
+/* GallerySection.css */
+.gallery-section {
+  background-image: url('img_smotrite.svg');
+  background-repeat:no-repeat;
+  background-size:contain;
+  padding-top: 80px;
+  /* padding-bottom: 140px; */
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease;
+}
+
+.gallery-section.section-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  /* padding: 0 20px; */
+}
+
+.gallery-header {
+  text-align: center;
+  margin-top: 100px;
+  margin-bottom: 40px;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+
+.gallery-title {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 20px;
+  font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.gallery-subtitle {
+  font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.2rem;
+  max-width: 600px;
+  font-weight: 600;
+  margin: 0 auto;
+  line-height: 1.6;
+  color: #4d4c4c;
+}
+
+.gallery-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 50px;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border: 2px solid #e9ecef;
+  background: white;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.filter-btn:hover {
+  /* border-color: #3498db; */
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.filter-btn.active .filter-count {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.filter-count {
+  background: #f8f9fa;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 30px;
+  margin-bottom: 50px;
+}
+
+.gallery-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  transition: all 0.5s ease;
+}
+
+.gallery-card.card-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.gallery-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* .card-image {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+} */
+
+/* Заменяем или добавляем стили для реальных картинок */
+.card-image {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 15px 15px 0 0;
+}
+
+.card-real-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.gallery-card:hover .card-real-image {
+  transform: scale(1.05);
+}
+
+/* Удаляем старый placeholder или добавляем fallback */
+.image-placeholder {
+  display: none; /* Скрываем если используем реальные картинки */
+}
+
+/* Если нужен fallback когда картинка не загрузилась */
+.card-real-image.fallback {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+}
+
+/* Для модального окна тоже обновляем */
+.modal-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15px;
+}  
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 20px;
+}
+
+.image-placeholder.large {
+  height: 400px;
+  font-size: 1.5rem;
+}
+
+.card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gallery-card:hover .card-overlay {
+  opacity: 1;
+}
+
+.view-details-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-details-btn:hover {
+  background: #2980b9;
+  transform: scale(1.05);
+}
+
+.color-palette {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  display: flex;
+  gap: 8px;
+}
+
+.color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 15px;
+  margin-top: 0;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.designer-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.designer-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #3498db, #9b59b6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.designer-avatar.large {
+  width: 50px;
+  height: 50px;
+  font-size: 1.2rem;
+}
+
+.designer-name {
+  font-weight: 600;
+  color: #34495e;
+  font-size: 0.8rem;
+}
+
+.card-stats {
+  display: flex;
+  gap: 15px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: #ecf0f1;
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 0.6rem;
+  color: #34495e;
+}
+
+.gallery-actions {
+  text-align: center;
+  animation: fadeInUp 0.8s ease 0.6s both;
+}
+
+.load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.load-more-btn:hover {
+  background: #2980b9;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+}
+/* .modal-container {
+position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(228, 3, 3, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+} */
+/* Модальное окно */
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.95) !important;
+  z-index: 999999 !important; /* Максимально возможный */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  margin: 0 !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* .modale-overlay {
+position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+} */
+
+.modal-content {
+  background: white;
+  border-radius: 25px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: scaleIn 0.3s ease;
+}
+/* Добавьте в ваш CSS файл */
+
+.modal-content.large {
+  max-width: 1400px;
+  max-height: 95vh;
+  width: 95%;
+}
+
+.modal-grid-with-3d {
+  display: grid;
+  grid-template-columns: 1fr 450px;
+  gap: 40px;
+  height: 700px;
+  overflow: auto;
+  padding-right: 10px; /* Отступ для скроллбара */
+}
+
+/* Стилизация скроллбара для Webkit браузеров (Chrome, Safari, Edge) */
+.modal-grid-with-3d::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-grid-with-3d::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  margin: 5px 0;
+}
+
+.modal-grid-with-3d::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.modal-grid-with-3d::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.modal-grid-with-3d::-webkit-scrollbar-thumb:active {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Скрываем скроллбар когда не используется */
+.modal-grid-with-3d::-webkit-scrollbar-thumb {
+  opacity: 0;
+}
+
+.modal-grid-with-3d:hover::-webkit-scrollbar-thumb {
+  opacity: 1;
+}
+
+/* Для Firefox */
+.modal-grid-with-3d {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) rgba(0, 0, 0, 0.05);
+}
+
+/* Плавный скролл */
+.modal-grid-with-3d {
+  scroll-behavior: smooth;
+}
+.modal-3d-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-3d-section h3 {
+  color: #2c3e50;
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.viewer-container {
+  flex: 1;
+  background: #1a1a1a;
+  /* border-radius: 15px; */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-direction: column-reverse;
+}
+
+.design-viewer-3d {
+  flex: 1;
+  width: 100%;
+}
+
+.viewer-instructions {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 0.9rem;
+}
+
+.viewer-instructions span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Стили для цветовой схемы */
+.color-scheme {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.color-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.color-preview {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.color-name {
+  font-weight: 600;
+  color: #2c3e50;
+  min-width: 100px;
+}
+
+.color-value {
+  color: #7f8c8d;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+/* Стили для материалов */
+.materials-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.material-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.material-part {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.material-type {
+  color: #7f8c8d;
+  text-transform: capitalize;
+}
+
+.design-description {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+
+.design-description p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Адаптивность */
+@media (max-width: 1200px) {
+  .modal-grid-with-3d {
+    grid-template-columns: 1fr;
+    grid-template-rows: 400px auto;
+    height: auto;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  
+  .viewer-container {
+    height: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-content.large {
+    width: 98%;
+    margin: 10px;
+  }
+  
+  .color-scheme {
+    grid-template-columns: 1fr;
+  }
+  
+  .viewer-instructions {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #7f8c8d;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #2c3e50;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  padding: 40px;
+}
+
+.modal-details {
+  display: flex;
+  flex-direction: column;
+  padding-right: 40px;
+  margin-bottom: 40px;
+
+}
+.modal-details h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #2c3e50;
+  margin-bottom: 30px;
+  margin-top: 50px;
+}
+.modal-details p {
+margin: 10px 0;
+}
+/* Кнопка лайка в модальном окне */
+.modal-like-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+  position: relative;
+  overflow: hidden;
+  margin-left: 80px;
+}
+
+.modal-like-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.modal-like-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  background: linear-gradient(135deg, #ff5252, #e53935);
+}
+
+.modal-like-btn:hover::before {
+  left: 100%;
+}
+
+.modal-like-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+}
+
+.modal-like-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.3);
+}
+
+/* Анимация при клике */
+.modal-like-btn.liked {
+  animation: heartBeat 0.6s ease;
+}
+
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.2);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Иконка сердца */
+.modal-like-btn::after {
+  content: '♥';
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.modal-like-btn:hover::after {
+  transform: scale(1.2);
+}
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+  .modal-like-btn {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  
+  .modal-like-btn::after {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-like-btn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+  
+  .modal-like-btn::after {
+    font-size: 1rem;
+  }
+}
+/* Счетчик лайков */
+.modal-like-btn span {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.designer-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+  padding: 10px;
+  padding-left: 20px;
+  background: #f8f9fa;
+  border-radius: 15px;
+}
+
+.designer-section h4 {
+  color: #7f8c8d;
+  margin-bottom: 5px;
+}
+
+.colors-section, .tags-section {
+  margin-bottom: 30px;
+}
+
+.colors-section h4, .tags-section h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.modal-colors {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 80px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.modal-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-tag {
+  background: #3498db;
+  color: white;
+  padding: 6px 15px;
+  border-radius: 15px;
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 200px;
+}
+
+.btn-primary {
+  background: #3498db;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #2980b9;
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid #bdc3c7;
+  color: #34495e;
+}
+
+.btn-secondary:hover {
+  border-color: #3498db;
+  color: #3498db;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .modal-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  
+  .gallery-title {
+    font-size: 2.2rem;
+  }
+  
+  .gallery-filters {
+    gap: 10px;
+  }
+  
+  .filter-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .btn-primary, .btn-secondary {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery-section {
+    padding: 40px 0;
+  }
+  
+  .modal-grid {
+    padding: 15px;
+  }
+}

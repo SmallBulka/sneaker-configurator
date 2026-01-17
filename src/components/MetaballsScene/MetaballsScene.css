@@ -1,0 +1,445 @@
+/* Изолируем шрифты только для hero-section */
+.hero-section {
+  all: unset;
+  display: block !important;
+  position: relative !important;
+  width: 100vw !important;
+  max-width: none !important;
+  min-width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  padding: var(--spacing-large);
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: #0f0f0f;
+  font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color: var(--text-primary, #ffffff);
+}
+
+/* Обрыв бумаги внизу hero-section */
+.hero-section::after {
+  content: "";
+  position: absolute;
+  bottom: -150px; /* Половина выглядывает */
+  left: 0;
+  width: 110vw; /* Важно: vw, а не % */
+  height: 300px; /* Фиксированная высота */
+  background-color: #F0EFFF;
+  -webkit-mask-image: url(./Paper.svg);
+  mask-image: url(./Paper.svg);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#root {
+  max-width: none !important;
+  width: 100% !important;
+}
+.section-top {
+    background-color: #fff;
+}
+.section-bottom {
+    background-color: #f5f5f5;
+    position: relative;
+    
+}
+/* .section-bottom::before {
+    content: "";
+    position: absolute;
+    bottom: -500px; 
+    left: 0;
+    width: 100%;
+    height: 100px; 
+    background-color: #fff;
+    -webkit-mask-image: url(./Paper.svg);
+    mask-image: url(./Paper.svg);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    z-index: 1;
+} */
+/* Специфичный селектор для переопределения */
+body > #root > div > .hero-section,
+#root > div > .hero-section,
+#root > .hero-section {
+  max-width: none !important;
+  width: 100vw !important;
+  position: relative !important;
+  left: 50% !important;
+  right: 50% !important;
+  margin-left: -50vw !important;
+  margin-right: -50vw !important;
+}
+/* Загружаем шрифты локально внутри hero-section */
+.hero-section::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Подключаем шрифты через @font-face внутри области действия */
+@supports (font-variation-settings: normal) {
+  .hero-section {
+    --font-primary: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-secondary: 'PPSupplyMono', 'Courier New', Courier, monospace;
+  }
+}
+
+/* Базовые стили для полной ширины */
+.section {
+
+  width: 100vw ;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.hero-section {
+  padding: var(--spacing-large);
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: #0f0f0f;
+  font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color: var(--text-primary, #ffffff);
+}
+
+/* Фоновая текстура */
+/* .hero-section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("https://img.freepik.com/premium-photo/white-dust-scratches-black-background_279525-2.jpg?w=640");
+  background-repeat: repeat;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
+  filter: invert(0);
+} */
+
+.fin-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--background-dark, #1a1a1a);
+  z-index: 20;
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow-x: hidden;
+}
+
+.fin-text {
+  font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: 3rem;
+  color: var(--text-secondary, #cccccc);
+  text-transform: none;
+  letter-spacing: 0.05em;
+}
+
+/* Canvas контейнер */
+#container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #0f0f0f;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* UI элементы */
+#ui-container {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 100;
+  opacity: 0.8;
+  transition: opacity var(--transition-fast, 0.3s ease);
+}
+
+#ui-container:hover {
+  opacity: 1;
+}
+
+#stats {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+}
+
+/* Хедер */
+.header-area {
+  position: absolute;
+  top: var(--spacing-large, 2rem);
+  left: 0;
+  width: 100%;
+  padding: 0 var(--spacing-large, 2rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+/* Логотип */
+.logo-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.logo-circles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform var(--transition-medium, 0.5s cubic-bezier(0.445, 0.05, 0.55, 0.95));
+  width: 1.4rem;
+  height: 1.4rem;
+  background-color: var(--text-primary, #ffffff);
+  top: 50%;
+}
+
+.circle-1 {
+  left: 0;
+  transform: translate(0, -50%);
+}
+
+.circle-2 {
+  left: 0.8rem;
+  transform: translate(0, -50%);
+  mix-blend-mode: exclusion;
+}
+
+.logo-container:hover .circle-1 {
+  transform: translate(-0.5rem, -50%);
+}
+
+.logo-container:hover .circle-2 {
+  transform: translate(0.5rem, -50%);
+}
+
+/* Центральное лого */
+.center-logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 10;
+  height: 2rem;
+}
+
+#logo-text {
+  font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-weight: 400;
+  font-size: var(--font-size-medium, 1.5rem);
+  line-height: 1;
+  margin: 0;
+  color: var(--text-primary, #ffffff);
+  text-transform: none;
+}
+
+/* Основной текст */
+.hero {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  color: var(--text-primary, #ffffff);
+  width: 90%;
+  max-width: 800px;
+  box-sizing: border-box;
+}
+
+.hero h1 {
+  font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-weight: 400;
+  font-size: var(--font-size-large, 4rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #ffffff);
+  text-transform: none;
+  margin: 0 0 2rem 0;
+}
+
+.hero h2 {
+  font-family: var(--font-secondary, 'Courier New', Courier, monospace);
+  font-size: var(--font-size-small, 10px);
+  color: var(--text-secondary, #cccccc);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast, 0.3s ease);
+  font-weight: normal;
+  margin: 0;
+}
+
+.hero:hover h2 {
+  opacity: 1;
+}
+
+/* Контактная информация */
+.contact-info {
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-large, 2rem);
+  transform: translateY(-50%);
+  z-index: 10;
+  font-family: var(--font-secondary, 'Courier New', Courier, monospace);
+  letter-spacing: 0.05em;
+  font-size: var(--font-size-small, 10px);
+  color: var(--text-primary, #ffffff);
+  text-transform: uppercase;
+}
+
+.contact-heading {
+  font-size: var(--font-size-small, 10px);
+  color: var(--text-secondary, #cccccc);
+  margin-bottom: var(--spacing-small, 0.5rem);
+}
+
+.contact-email {
+  display: block;
+  color: var(--text-primary, #ffffff);
+  text-decoration: none;
+  transition: all var(--transition-fast, 0.3s ease);
+  cursor: pointer;
+}
+
+.contact-email:hover {
+  color: var(--text-secondary, #cccccc);
+}
+
+/* Координаты */
+.coordinates {
+  position: absolute;
+  bottom: var(--spacing-large, 2rem);
+  right: var(--spacing-large, 2rem);
+  z-index: 10;
+  font-family: var(--font-secondary, 'Courier New', Courier, monospace);
+  font-size: var(--font-size-small, 10px);
+  color: var(--text-secondary, #cccccc);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: right;
+}
+
+.coordinates p {
+  margin: 0 0 var(--spacing-small, 0.5rem) 0;
+  font-size: var(--font-size-small, 10px);
+}
+
+.coordinates p:first-child {
+  color: var(--text-primary, #ffffff);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: var(--spacing-medium, 1rem);
+  }
+  
+  .hero h1 {
+    font-size: calc(var(--font-size-large, 4rem) * 0.625); /* 2.5rem */
+  }
+  
+  .contact-info,
+  .coordinates {
+    font-size: calc(var(--font-size-small, 10px) * 0.8);
+  }
+  
+  .fin-text {
+    font-size: 2rem;
+  }
+  
+  .hero {
+    width: 95%;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+  html {
+    font-size: 18px;
+  }
+  
+  .hero h1 {
+    font-size: calc(var(--font-size-large, 4rem) * 0.875); /* 3.5rem */
+  }
+}
+
+@media (min-width: 1200px) {
+  html {
+    font-size: 20px;
+  }
+  
+  .hero h1 {
+    font-size: var(--font-size-large, 4rem);
+  }
+}
+
+/* Анимации */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fin-section {
+  opacity: 0;
+  animation: fadeIn 0.8s ease forwards;
+  animation-delay: 0.3s;
+}
+
+/* Утилиты для скролла */
+.scroll-container {
+  width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Гарантируем полную ширину */
+html, body {
+  width: 100vw;
+  max-width: 100vw;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Если нужен sticky хедер */
+.header-area.sticky {
+  position: sticky;
+  top: 0;
+  left: 0;
+}

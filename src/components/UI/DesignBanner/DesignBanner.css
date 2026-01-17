@@ -1,0 +1,114 @@
+.banner {
+  background-image: url('Gemini_Generatedi.png');
+background-size: cover;
+    background-position: bottom;
+  color: white;
+  padding: 60px 40px;
+  font-family: 'Arial', sans-serif;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+    border-radius: 20px;
+    margin-top: 100px;
+    
+    
+}
+
+.banner-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+
+
+
+}
+
+.banner-text {
+  /* flex: 1; */
+  
+}
+
+.banner-title {
+  font-size: 3.5rem;
+  font-weight: bold;
+  line-height: 1.1;
+  margin-bottom: 30px;
+  text-transform: uppercase;
+}
+
+.title-line {
+  display: block;
+}
+
+.banner-brand {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #ff6b00;
+  text-transform: uppercase;
+}
+
+.banner-price {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #ff6b00;
+  text-transform: uppercase;
+}
+
+.banner-side {
+  text-align: right;
+  border-left: 2px solid #ff6b00;
+  padding-left: 30px;
+  margin-left: 30px;
+}
+
+.side-text {
+  font-size: 1rem;
+  margin-bottom: 10px;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.side-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.side-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  text-transform: lowercase;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .banner {
+    padding: 40px 20px;
+    min-height: 300px;
+  }
+  
+  .banner-content {
+    flex-direction: column;
+  }
+  
+  .banner-title {
+    font-size: 2.5rem;
+  }
+  
+  .banner-side {
+    border-left: none;
+    border-top: 2px solid #ff6b00;
+    padding-left: 0;
+    margin-left: 0;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: left;
+    width: 100%;
+  }
+}
