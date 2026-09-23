@@ -217,7 +217,7 @@ html, body {
   left: 0;
   width: 100vw; /* Важно: vw, а не % */
   height: 400px; /* Фиксированная высота */
-  background-color: #F0EFFF;
+  background-color: #2b2b2b;
   -webkit-mask-image: url(../MetaballsScene/Paper.svg);
   mask-image: url(../MetaballsScene/Paper.svg);
   -webkit-mask-size: 100% 100%;

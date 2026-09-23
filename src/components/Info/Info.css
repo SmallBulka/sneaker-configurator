@@ -78,7 +78,7 @@ background-position: center;
 }
 
 .info-subtitle {
-  font-size: 1.1rem;
+  font-size: 0.938rem;
   color: #645555;
     font-weight: 500;
   line-height: 1.6;
@@ -237,11 +237,11 @@ background-position: center;
   }
   
   .info-main-title {
-    font-size: 1.8rem;
+    font-size: 0.938rem;
   }
   
   .info-subtitle {
-    font-size: 1rem;
+    font-size: 0.938rem;
   }
   
   .info-item {
