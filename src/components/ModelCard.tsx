@@ -2,9 +2,9 @@
 interface Model {
   id: string;
   name: string;
-  price: string;
+  price?: string;
   image: string;
-  description: string;
+  description?: string;
 }
 
 interface ModelCardProps {

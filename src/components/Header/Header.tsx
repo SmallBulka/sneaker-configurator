@@ -6,20 +6,32 @@
 import React, { useState } from 'react';
 import './Header.css';
 import { useCustomization } from '../contexts/Cust';
+import { useLanguage, type Language } from '../../contexts/LanguageContext';
 
 interface HeaderProps {
   logoText?: string;
-  menuItems?: string[];
   onViewAllDesigns?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ 
-  logoText = "sole craft", 
-  menuItems = ["Главная", "Услуги", "Контакты"],
+const NAV = [
+  { id: 'home', section: 'hero' },
+  { id: 'services', section: 'услуги-section' },
+  { id: 'contacts', section: 'контакты-section' },
+] as const;
+
+const LABELS: Record<Language, { home: string; services: string; contacts: string; designs: string; menu: string; language: string }> = {
+  en: { home: 'Home', services: 'Services', contacts: 'Contact', designs: 'My designs', menu: 'Open menu', language: 'Language' },
+  ru: { home: 'Главная', services: 'Услуги', contacts: 'Контакты', designs: 'Мои дизайны', menu: 'Открыть меню', language: 'Язык' },
+};
+
+const Header: React.FC<HeaderProps> = ({
+  logoText = 'sole craft',
   onViewAllDesigns
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { savedDesigns } = useCustomization();
+  const { language, setLanguage } = useLanguage();
+  const labels = LABELS[language];
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -33,41 +45,20 @@ const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  // ФУНКЦИЯ СКРОЛЛА К УСЛУГАМ
-  const handleServicesClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    
-    // Находим раздел услуг на странице
-    const servicesSection = document.getElementById('services-section');
-    
-    if (servicesSection) {
-      // Плавный скролл
-      servicesSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-    }
-    
-    // Закрываем меню на мобильных
+  const handleNavClick = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
     setIsMenuOpen(false);
   };
 
-  // Функция для других пунктов меню
-  const handleNavClick = (e: React.MouseEvent, item: string) => {
-    e.preventDefault();
-    
-    const sectionId = item.toLowerCase().replace(' ', '-') + '-section';
-    const element = document.getElementById(sectionId);
-    
-    if (element) {
-      element.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'start'
-      });
-    }
-    
-    setIsMenuOpen(false);
-  };
+  const languageSwitch = (
+    <div className="lang-switch" role="group" aria-label={labels.language}>
+      <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
+      <button type="button" aria-pressed={language === 'ru'} onClick={() => setLanguage('ru')}>RU</button>
+    </div>
+  );
 
   return (
     <header className="header">
@@ -80,29 +71,21 @@ const Header: React.FC<HeaderProps> = ({
         {/* Навигация для десктопа */}
         <nav className="desktop-nav">
           <ul className="nav-list">
-            {menuItems.map((item, index) => (
-              <li key={index} className="nav-item">
-                {item === "nav" ? (
-                  // Кнопка для услуг
-                  <button 
-                    onClick={handleServicesClick}
-                    className="nav-button"
-                  >
-                    {item}
-                  </button>
-                ) : (
-                  // Кнопки для других пунктов
-                  <button 
-                    onClick={(e) => handleNavClick(e, item)}
-                    className="nav-button"
-                  >
-                    {item}
-                  </button>
-                )}
+            {NAV.map((item) => (
+              <li key={item.id} className="nav-item">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(item.section)}
+                  className="nav-button"
+                >
+                  {labels[item.id]}
+                </button>
               </li>
             ))}
           </ul>
         </nav>
+
+        {languageSwitch}
 
         <button className="nav-item-designs-button">
           <a 
@@ -110,7 +93,7 @@ const Header: React.FC<HeaderProps> = ({
             className={` ${savedDesigns.length > 0 ? 'has-designs-count' : ''}`}
             onClick={handleDesignsClick}
           >
-            Мои дизайны
+            {labels.designs}
           </a>
         </button>
 
@@ -118,7 +101,7 @@ const Header: React.FC<HeaderProps> = ({
         <button 
           className="menu-toggle"
           onClick={toggleMenu}
-          aria-label="Открыть меню"
+          aria-label={labels.menu}
         >
           <span></span>
           <span></span>
@@ -128,25 +111,26 @@ const Header: React.FC<HeaderProps> = ({
         {/* Мобильное меню */}
         <nav className={`mobile-nav ${isMenuOpen ? 'mobile-nav-open' : ''}`}>
           <ul className="mobile-nav-list">
-            {menuItems.map((item, index) => (
-              <li key={index} className="mobile-nav-item">
-                {item === "Услуги" ? (
-                  <button 
-                    onClick={handleServicesClick}
-                    className="mobile-nav-button"
-                  >
-                    {item}
-                  </button>
-                ) : (
-                  <button 
-                    onClick={(e) => handleNavClick(e, item)}
-                    className="mobile-nav-button"
-                  >
-                    {item}
-                  </button>
-                )}
+            {NAV.map((item) => (
+              <li key={item.id} className="mobile-nav-item">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(item.section)}
+                  className="mobile-nav-button"
+                >
+                  {labels[item.id]}
+                </button>
               </li>
             ))}
+            <li className="mobile-nav-item">
+              <button
+                type="button"
+                className="mobile-nav-button"
+                onClick={handleDesignsClick}
+              >
+                {labels.designs}
+              </button>
+            </li>
           </ul>
         </nav>
       </div>

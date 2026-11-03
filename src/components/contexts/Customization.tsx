@@ -1,90 +1,39 @@
-// import { createContext, useState } from "react";
-
 import { createContext } from "react";
 import type { Texture } from "three";
 
+export interface TextureSettings {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+  rotation: number;
+  repeatX: number;
+  repeatY: number;
+}
 
+export interface SavedDesign {
+  id: string;
+  name: string;
+  model: string;
+  timestamp: Date;
+  customization: {
+    shoeColor: string;
+    shoeColor_R: string;
+    laceColor: string;
+    laceColor_R: string;
+    soleColor: string;
+    soleColor_R: string;
+    backdropColor: string;
+    CushionColor: string;
+    InsoleColor: string;
+  };
+}
 
-
-
-// interface ColorOption {
-//   color: string;
-//   name: string;
-// }
-
-// interface CustomizationContextType {
-//   material: string;
-//   setMaterial: (material: string) => void;
-//   legs: number;
-//   setLegs: (legs: number) => void;
-//   chairColors: ColorOption[];
-//   chairColor: ColorOption;
-//   setChairColor: (color: ColorOption) => void;
-//   cushionColors: ColorOption[];
-//   cushionColor: ColorOption;
-//   setCushionColor: (color: ColorOption) => void;
-// }
-
-// // const chairColors: ColorOption[] = [
-// //   { color: '#8B4513', name: 'Brown Leather' },
-// //   { color: '#2F4F4F', name: 'Dark Slate' },
-// //   { color: '#800000', name: 'Maroon' },
-// //   { color: '#000000', name: 'Black' }
-// // ];
-
-// // const cushionColors: ColorOption[] = [
-// //   { color: '#FF69B4', name: 'Hot Pink' },
-// //   { color: '#1E90FF', name: 'Dodger Blue' },
-// //   { color: '#32CD32', name: 'Lime Green' },
-// //   { color: '#FFFF00', name: 'Yellow' }
-// // ];
-
-// const CustomizationContext = createContext<CustomizationContextType | undefined>(undefined);
-// interface CustomizationProviderProps  {
-//   children: React.ReactNode;
-// }
-// export const CustomizationProvider: React.FC<CustomizationProviderProps> = ({ children })  => {
-//   const [material, setMaterial] = useState("leather");
-//   const [legs, setLegs] = useState(1);
-//   const [chairColor, setChairColor] = useState(chairColors[0]);
-//   const [cushionColor, setCushionColor] = useState(cushionColors[0]);
-//   const value: CustomizationContextType = {
-//     material,
-//     setMaterial,
-//     legs,
-//     setLegs,
-//     chairColors,
-//     chairColor,
-//     setChairColor,
-//     cushionColors,
-//     cushionColor,
-//     setCushionColor,
-//   };
-//   return (
-//     <CustomizationContext.Provider
-//       value={value}
-//     >
-//       {children}
-//     </CustomizationContext.Provider>
-//   );
-// };
-
-
-// export const useCustomization = () => {
-//   const context = useContext(CustomizationContext);
-//   return context;
-// };
-
-
-// types/customization.ts
-
-// contexts/CustomizationContext.tsx
-
-
-interface CustomizationContextType  {
+export interface CustomizationContextType {
   currentModel: string;
   setCurrentModel: (model: string) => void;
   availableModels: string[];
+
+  isCustomized: boolean;
 
   shoeColor: string;
   setShoeColor: (color: string) => void;
@@ -98,7 +47,7 @@ interface CustomizationContextType  {
   laceColor_R: string;
   setLaceColor_R: (color: string) => void;
 
-  soleColor: string; 
+  soleColor: string;
   setSoleColor: (color: string) => void;
 
   soleColor_R: string;
@@ -113,35 +62,38 @@ interface CustomizationContextType  {
   InsoleColor: string;
   setInsoleColor: (color: string) => void;
 
-  // Текстуры
+  materialType: "leather" | "fabric" | "suede" | "original";
+  setMaterialType: (type: "leather" | "fabric" | "suede" | "original") => void;
+
   customTexture: Texture | null;
   setCustomTexture: (texture: Texture | null) => void;
+
+  customTexture_R: Texture | null;
+  setCustomTexture_R: (texture: Texture | null) => void;
 
   textureFile: File | null;
   setTextureFile: (file: File | null) => void;
 
-  // Настройки текстуры
-  // textureSettings: TextureSettings;
-  // setTextureSettings: (settings: TextureSettings) => void;
-  // updateTextureSetting: (key: keyof TextureSettings, value: number) => void;
+  textureFile_R: File | null;
+  setTextureFile_R: (file: File | null) => void;
+
+  textureSettings: TextureSettings;
+  setTextureSettings: (settings: TextureSettings) => void;
+  updateTextureSetting: (key: keyof TextureSettings, value: number) => void;
+
+  textureSettings_R: TextureSettings;
+  setTextureSettings_R: (settings: TextureSettings) => void;
+  updateTextureSetting_R: (key: keyof TextureSettings, value: number) => void;
 
   resetAll: () => void;
+
+  savedDesigns: SavedDesign[];
+  saveCurrentDesign: (name: string) => SavedDesign;
+  loadDesign: (design: SavedDesign) => void;
+  deleteDesign: (designId: string) => void;
+  updateDesignName: (designId: string, newName: string) => void;
+  getDesignsByModel: (model: string) => SavedDesign[];
+  getAllDesigns: () => SavedDesign[];
 }
 
-// ✅ Убедитесь, что контекст ЭКСПОРТИРУЕТСЯ
-export const CustomizationContext = createContext<CustomizationContextType  | undefined>(undefined);
-
-// export const CustomizationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-//   const [shoeColor, setShoeColor] = useState('#8B4513');
-
-//   const value = {
-//     shoeColor,
-//     setShoeColor,
-//   };
-
-//   return (
-//     <CustomizationContext.Provider value={value}>
-//       {children}
-//     </CustomizationContext.Provider>
-//   );
-// };
+export const CustomizationContext = createContext<CustomizationContextType | undefined>(undefined);

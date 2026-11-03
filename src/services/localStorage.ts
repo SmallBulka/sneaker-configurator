@@ -37,10 +37,23 @@ export const storageService = {
     }
   },
 
-  // Получить ТОЛЬКО дизайны для галереи
+  // Получить дизайны галереи из отдельного ключа
   getGalleryDesigns(): DesignConfig[] {
-    const allDesigns = this.getDesigns();
-    return allDesigns.filter(design => design.showInGallery === true);
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.GALLERY);
+      if (saved) {
+        const designs = JSON.parse(saved);
+        return designs.map((design: any) => ({
+          ...design,
+          createdAt: new Date(design.createdAt),
+          updatedAt: new Date(design.updatedAt),
+        }));
+      }
+      return [];
+    } catch (error) {
+      console.error('Error loading gallery:', error);
+      return [];
+    }
   },
 
   // Сохранить галерею

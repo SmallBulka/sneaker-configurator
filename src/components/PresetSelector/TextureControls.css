@@ -1,0 +1,233 @@
+.texture-controls {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+}
+
+.texture-controls__sides {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.texture-controls__side {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.texture-controls__side.is-active {
+  border-color: #2b2b2b;
+  background: #2b2b2b;
+  color: #fff;
+}
+
+.texture-controls__side:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.texture-controls__hint {
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.texture-preview {
+  margin-bottom: 12px;
+}
+
+.texture-preview__label {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.texture-preview__panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.15 / 1;
+  border-radius: 14px;
+  background:
+    linear-gradient(145deg, #3a3a3a 0%, #1f1f1f 100%);
+  border: 1px solid #111;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.texture-preview__image {
+  position: absolute;
+  object-fit: contain;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.texture-preview__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #999;
+  font-size: 12px;
+}
+
+.texture-controls__presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.texture-controls__presets-label {
+  width: 100%;
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.texture-controls__preset {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #ced4da;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.texture-controls__preset.is-active {
+  background: #2b2b2b;
+  border-color: #2b2b2b;
+  color: #fff;
+}
+
+.texture-controls__slider {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #333;
+}
+
+.texture-controls__slider span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.texture-controls__slider input {
+  width: 100%;
+}
+
+.texture-controls__nudge {
+  margin-bottom: 10px;
+}
+
+.texture-controls__pad {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.texture-controls__pad-mid {
+  display: flex;
+  gap: 4px;
+}
+
+.texture-controls__pad button {
+  width: 36px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.texture-controls__pad button:hover {
+  background: #eee;
+}
+
+.texture-controls__reset {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #6c757d;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* HUD в углу canvas */
+.texture-hud {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 25;
+  width: 160px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(43, 43, 43, 0.92);
+  border: 1px solid rgba(209, 202, 206, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+
+.texture-hud .texture-preview {
+  margin-bottom: 0;
+}
+
+.texture-hud .texture-preview__label {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.texture-hud .texture-preview__panel {
+  background: linear-gradient(145deg, #4a4a4a 0%, #2a2a2a 100%);
+  border-color: #111;
+}
+
+.texture-hud__tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.texture-hud__tabs button {
+  flex: 1;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.texture-hud__tabs button.is-active {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+
+@media (max-width: 768px) {
+  .texture-hud {
+    right: 12px;
+    bottom: 12px;
+    width: 130px;
+    padding: 8px;
+  }
+}

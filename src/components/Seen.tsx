@@ -13,6 +13,10 @@ import { ColorPicker } from './Scene3D/ColorPicker'
 // import { useFrame } from '@react-three/fiber'
 // import { useCustomization } from './contexts/Cust'
 
+interface ShoeProps {
+  onPartClick: (data: { position: { x: number; y: number }; partType: string }) => void;
+}
+
 type GLTFResult = GLTF & {
   nodes: {
     Backdrop_02_low: THREE.Mesh
@@ -64,8 +68,10 @@ export function Seen({ onPartClick }: ShoeProps) {
     shoeColor_R, 
     laceColor, 
     laceColor_R, 
-    customTexture, 
+    customTexture,
+    customTexture_R,
     textureSettings,
+    textureSettings_R,
     soleColor,
     soleColor_R,
     backdropColor,
@@ -74,32 +80,31 @@ export function Seen({ onPartClick }: ShoeProps) {
   } = useCustomization();
 
   const shoeMaterial = useMemo(() => {
-    const material = materials.Seen_L.clone();
-    
-    if (customTexture) {
-      // Используем кастомную текстуру
-      material.map = customTexture;
-      material.map.wrapS = THREE.RepeatWrapping;
-      material.map.wrapT = THREE.RepeatWrapping;
-      
-      material.map.repeat.set(
-        textureSettings.repeatX / textureSettings.scale,
-        textureSettings.repeatY / textureSettings.scale
-      );
-      material.map.offset.set(textureSettings.offsetX, textureSettings.offsetY);
-      material.map.rotation = THREE.MathUtils.degToRad(textureSettings.rotation);
-      
-      material.color.set(0xFFFFFF); // Белый цвет для текстуры
-      
-    } else if (shoeColor !== 'original') {
-      // Используем кастомный цвет
-      material.color.set(shoeColor);
-    } else {
-      // Возвращаем оригинальный материал
+    if (!customTexture && shoeColor === 'original' && hoveredPart !== 'main') {
       return materials.Seen_L;
     }
-    
-    // Подсветка при наведении
+
+    const material = materials.Seen_L.clone();
+
+    if (customTexture) {
+      // Картинка уже вписана в квадрат (contain) — без растягивания
+      const map = customTexture.clone();
+      map.colorSpace = customTexture.colorSpace;
+      map.wrapS = THREE.ClampToEdgeWrapping;
+      map.wrapT = THREE.ClampToEdgeWrapping;
+      map.center.set(0.5, 0.5);
+      map.flipY = false;
+      const zoom = Math.max(textureSettings.scale, 0.1);
+      map.repeat.set(1 / zoom, 1 / zoom);
+      map.offset.set(textureSettings.offsetX, textureSettings.offsetY);
+      map.rotation = THREE.MathUtils.degToRad(textureSettings.rotation);
+      map.needsUpdate = true;
+      material.map = map;
+      material.color.set(0xffffff);
+    } else if (shoeColor !== 'original') {
+      material.color.set(shoeColor);
+    }
+
     if (hoveredPart === 'main') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -107,39 +112,30 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [
-    shoeColor, 
-    materials.Seen_L, 
-    customTexture, 
-    textureSettings, 
-    hoveredPart
+    shoeColor,
+    materials.Seen_L,
+    customTexture,
+    textureSettings,
+    hoveredPart,
   ]);
 
   // Материал для шнурков
   const laceMaterial = useMemo(() => {
-    if (laceColor === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_L.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'laces') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (laceColor === 'original' && hoveredPart !== 'laces') {
+      return materials.Seen_L;
     }
 
-    // Создаем кастомный материал для шнурков
     const material = materials.Seen_L.clone();
-    material.color.set(laceColor);
-    material.roughness = 0.3;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (laceColor !== 'original') {
+      material.color.set(laceColor);
+      material.roughness = 0.3;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'laces') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -147,33 +143,24 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [laceColor, materials.Seen_L, hoveredPart]);
 
   // Материал для подошвы
   const soleMaterial = useMemo(() => {
-    if (soleColor === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_L.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'sole') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (soleColor === 'original' && hoveredPart !== 'sole') {
+      return materials.Seen_L;
     }
 
-    // Создаем кастомный материал для подошвы
     const material = materials.Seen_L.clone();
-    material.color.set(soleColor);
-    material.roughness = 0.9;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (soleColor !== 'original') {
+      material.color.set(soleColor);
+      material.roughness = 0.9;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'sole') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -181,7 +168,7 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [soleColor, materials.Seen_L, hoveredPart]);
@@ -189,26 +176,17 @@ export function Seen({ onPartClick }: ShoeProps) {
 
   // backdrop
     const backdropMaterial = useMemo(() => {
-    if (backdropColor === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_L.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'backdrop') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (backdropColor === 'original' && hoveredPart !== 'backdrop') {
+      return materials.Seen_L;
     }
 
-    // Создаем кастомный материал для подошвы
     const material = materials.Seen_L.clone();
-    material.color.set(backdropColor);
-    material.roughness = 0.9;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (backdropColor !== 'original') {
+      material.color.set(backdropColor);
+      material.roughness = 0.9;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'backdrop') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -216,33 +194,24 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [backdropColor, materials.Seen_L, hoveredPart]);
 
 
   const CushionMaterial = useMemo(() => {
-    if (CushionColor === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_L.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'Cushion') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (CushionColor === 'original' && hoveredPart !== 'Cushion') {
+      return materials.Seen_L;
     }
 
-    // Создаем кастомный материал для подошвы
     const material = materials.Seen_L.clone();
-    material.color.set(CushionColor);
-    material.roughness = 0.9;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (CushionColor !== 'original') {
+      material.color.set(CushionColor);
+      material.roughness = 0.9;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'Cushion') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -250,33 +219,24 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [CushionColor, materials.Seen_L, hoveredPart]);
 
 
     const InsoleMaterial = useMemo(() => {
-    if (InsoleColor === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_L.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'Insole') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (InsoleColor === 'original' && hoveredPart !== 'Insole') {
+      return materials.Seen_L;
     }
 
-    // Создаем кастомный материал для подошвы
     const material = materials.Seen_L.clone();
-    material.color.set(InsoleColor);
-    material.roughness = 0.9;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (InsoleColor !== 'original') {
+      material.color.set(InsoleColor);
+      material.roughness = 0.9;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'Insole') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -284,7 +244,7 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [InsoleColor, materials.Seen_L, hoveredPart]);
@@ -293,35 +253,33 @@ export function Seen({ onPartClick }: ShoeProps) {
 
   const shoeMaterial_R = useMemo(() => {
     if (!materials?.Seen_R) {
-    console.warn('Material Seen_R not found');
-    return null;
-  }
-    const material = materials.Seen_R.clone();
-    
-    if (customTexture) {
-      // Используем кастомную текстуру
-      material.map = customTexture;
-      material.map.wrapS = THREE.RepeatWrapping;
-      material.map.wrapT = THREE.RepeatWrapping;
-      
-      material.map.repeat.set(
-        textureSettings.repeatX / textureSettings.scale,
-        textureSettings.repeatY / textureSettings.scale
-      );
-      material.map.offset.set(textureSettings.offsetX, textureSettings.offsetY);
-      material.map.rotation = THREE.MathUtils.degToRad(textureSettings.rotation);
-      
-      material.color.set(0xFFFFFF); // Белый цвет для текстуры
-      
-    } else if (shoeColor_R !== 'original') {
-      // Используем кастомный цвет
-      material.color.set(shoeColor_R);
-    } else {
-      // Возвращаем оригинальный материал
+      console.warn('Material Seen_R not found');
+      return materials?.Seen_L ?? undefined;
+    }
+    if (!customTexture_R && shoeColor_R === 'original' && hoveredPart !== 'main_r') {
       return materials.Seen_R;
     }
-    
-    // Подсветка при наведении
+    const material = materials.Seen_R.clone();
+
+    if (customTexture_R) {
+      const map = customTexture_R.clone();
+      map.colorSpace = customTexture_R.colorSpace;
+      map.wrapS = THREE.ClampToEdgeWrapping;
+      map.wrapT = THREE.ClampToEdgeWrapping;
+      map.center.set(0.5, 0.5);
+      map.flipY = false;
+      const zoom = Math.max(textureSettings_R.scale, 0.1);
+      // Зеркало по X для правого Zig
+      map.repeat.set(-1 / zoom, 1 / zoom);
+      map.offset.set(1 - textureSettings_R.offsetX, textureSettings_R.offsetY);
+      map.rotation = THREE.MathUtils.degToRad(textureSettings_R.rotation);
+      map.needsUpdate = true;
+      material.map = map;
+      material.color.set(0xffffff);
+    } else if (shoeColor_R !== 'original') {
+      material.color.set(shoeColor_R);
+    }
+
     if (hoveredPart === 'main_r') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -329,38 +287,30 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [
-    shoeColor_R, 
-    materials.Seen_R, 
-    customTexture, 
-    textureSettings, 
-    hoveredPart
+    shoeColor_R,
+    materials.Seen_R,
+    materials.Seen_L,
+    customTexture_R,
+    textureSettings_R,
+    hoveredPart,
   ]);
 // Материал для шнурков
   const laceMaterial_R = useMemo(() => {
-    if (laceColor_R === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_R.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'laces_r') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (laceColor_R === 'original' && hoveredPart !== 'laces_r') {
+      return materials.Seen_R;
     }
 
-    // Создаем кастомный материал для шнурков
     const material = materials.Seen_R.clone();
-    material.color.set(laceColor_R);
-    material.roughness = 0.3;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (laceColor_R !== 'original') {
+      material.color.set(laceColor_R);
+      material.roughness = 0.3;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'laces_r') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -368,32 +318,23 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [laceColor_R, materials.Seen_R, hoveredPart]);
 // Материал для подошвы
   const soleMaterial_R = useMemo(() => {
-    if (soleColor_R === 'original') {
-      // Возвращаем оригинальный материал
-      const material = materials.Seen_R.clone();
-      
-      // Подсветка при наведении
-      if (hoveredPart === 'sole_r') {
-        material.emissive.set(0x00ff00);
-        material.emissiveIntensity = 0.3;
-      }
-      
-      return material;
+    if (soleColor_R === 'original' && hoveredPart !== 'sole_r') {
+      return materials.Seen_R;
     }
 
-    // Создаем кастомный материал для подошвы
     const material = materials.Seen_R.clone();
-    material.color.set(soleColor_R);
-    material.roughness = 0.9;
-    material.metalness = 0.0;
-    
-    // Подсветка при наведении
+    if (soleColor_R !== 'original') {
+      material.color.set(soleColor_R);
+      material.roughness = 0.9;
+      material.metalness = 0.0;
+    }
+
     if (hoveredPart === 'sole_r') {
       material.emissive.set(0x00ff00);
       material.emissiveIntensity = 0.3;
@@ -401,7 +342,7 @@ export function Seen({ onPartClick }: ShoeProps) {
       material.emissive.set(0x000000);
       material.emissiveIntensity = 0;
     }
-    
+
     material.needsUpdate = true;
     return material;
   }, [soleColor_R, materials.Seen_R, hoveredPart]);
@@ -443,68 +384,78 @@ export function Seen({ onPartClick }: ShoeProps) {
 
 
   return (
-    <>    <group dispose={null}>
-      <group position={[0.004, 0, 0.171]} rotation={[Math.PI / 2, 0, 0]} scale={0.01} >
+    <>
+    <group dispose={null}>
+      <group position={[0.004, 0, 0.171]} rotation={[Math.PI / 2, 0, 0]} scale={0.01}>
         <mesh geometry={nodes.Backdrop_02_low.geometry} material={materials.Seen_L} position={[11.236, -0.107, -5.744]} />
         <mesh geometry={nodes.Backdrop_top_low.geometry} material={backdropMaterial} position={[17.199, 0.21, -11.68]}
-         onClick={(e) => handleClick(e, 'backdrop')}
+          onClick={(e) => handleClick(e, 'backdrop')}
           onPointerEnter={() => handlePointerEnter('backdrop')}
           onPointerLeave={handlePointerLeave} />
         <mesh geometry={nodes.Backside_low.geometry} material={materials.Seen_L} position={[19.844, 0.098, -6.41]} />
         <mesh geometry={nodes.Buckle_low.geometry} material={materials.Seen_L} position={[-8.983, -0.805, -10.42]} />
-        <mesh geometry={nodes.Cushion_low.geometry} material={CushionMaterial} position={[6.127, -0.233, -4.712]} onClick={(e) => handleClick(e, 'Cushion')}
-        onPointerEnter={() => handlePointerEnter('Cushion')}
-        onPointerLeave={handlePointerLeave} />
-        <mesh geometry={nodes.Insole_low.geometry} material={InsoleMaterial} position={[-0.255, -0.015, -4.735]} 
-                  onClick={(e) => handleClick(e, 'Insole')}
+        <mesh geometry={nodes.Cushion_low.geometry} material={CushionMaterial} position={[6.127, -0.233, -4.712]}
+          onClick={(e) => handleClick(e, 'Cushion')}
+          onPointerEnter={() => handlePointerEnter('Cushion')}
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Insole_low.geometry} material={InsoleMaterial} position={[-0.255, -0.015, -4.735]}
+          onClick={(e) => handleClick(e, 'Insole')}
           onPointerEnter={() => handlePointerEnter('Insole')}
-          onPointerLeave={handlePointerLeave}/>
-
-        <mesh  geometry={nodes.Shoelace_low.geometry} material={laceMaterial} position={[-3.062, -0.81, -9.764]}          onClick={(e) => handleClick(e, 'laces')}
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Shoelace_low.geometry} material={laceMaterial} position={[-3.062, -0.81, -9.764]}
+          onClick={(e) => handleClick(e, 'laces')}
           onPointerEnter={() => handlePointerEnter('laces')}
-          onPointerLeave={handlePointerLeave}/>
-        <mesh geometry={nodes.Sole_low.geometry} material={soleMaterial } onClick={(e) => handleClick(e, 'sole')}
-        onPointerEnter={() => handlePointerEnter('sole')}
-        onPointerLeave={handlePointerLeave} /> 
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Sole_low.geometry} material={soleMaterial}
+          onClick={(e) => handleClick(e, 'sole')}
+          onPointerEnter={() => handlePointerEnter('sole')}
+          onPointerLeave={handlePointerLeave} />
         <mesh geometry={nodes.Superblok_low.geometry} material={materials.Seen_L} position={[-3.02, -0.595, -8.902]} />
         <mesh geometry={nodes.Tibiae_s_low.geometry} material={materials.Seen_L} position={[2.333, 0.022, -4.762]} />
         <mesh geometry={nodes.Toe_low.geometry} material={materials.Seen_L} position={[-10.817, -0.061, -4.602]} />
         <mesh geometry={nodes.Tongue_low.geometry} material={CushionMaterial} position={[-2.155, -0.592, -8.49]} />
         <mesh geometry={nodes.Wamp_low.geometry} material={materials.Seen_L} position={[-13.65, -0.616, -7.12]} />
-        <mesh geometry={nodes.Zig_low.geometry} material={shoeMaterial} position={[7.112, -0.088, -5.975]}        onClick={(e) => handleClick(e, 'main')}
-        onPointerEnter={() => handlePointerEnter('main')}
-        onPointerLeave={handlePointerLeave}/>
+        <mesh geometry={nodes.Zig_low.geometry} material={shoeMaterial} position={[7.112, -0.088, -5.975]}
+          onClick={(e) => handleClick(e, 'main')}
+          onPointerEnter={() => handlePointerEnter('main')}
+          onPointerLeave={handlePointerLeave} />
       </group>
       <group rotation={[Math.PI / 2, 0, 0]} scale={0.01}>
         <mesh geometry={nodes.Backdrop_02_low_2.geometry} material={materials.Seen_R} />
-        <mesh geometry={nodes.Backdrop_top_low_2.geometry} material={backdropMaterial} onClick={(e) => handleClick(e, 'backdrop')}
+        <mesh geometry={nodes.Backdrop_top_low_2.geometry} material={backdropMaterial}
+          onClick={(e) => handleClick(e, 'backdrop')}
           onPointerEnter={() => handlePointerEnter('backdrop')}
-          onPointerLeave={handlePointerLeave}/>
+          onPointerLeave={handlePointerLeave} />
         <mesh geometry={nodes.Backside_low_2.geometry} material={materials.Seen_R} />
         <mesh geometry={nodes.Buckle_low_2.geometry} material={materials.Seen_R} />
-        <mesh geometry={nodes.Cushion_low_2.geometry} material={CushionMaterial}  onClick={(e) => handleClick(e, 'Cushion')}
-        onPointerEnter={() => handlePointerEnter('Cushion')}
-        onPointerLeave={handlePointerLeave} />
-        <mesh geometry={nodes.Insole_low_2.geometry} material={InsoleMaterial} onClick={(e) => handleClick(e, 'Insole')}
+        <mesh geometry={nodes.Cushion_low_2.geometry} material={CushionMaterial}
+          onClick={(e) => handleClick(e, 'Cushion')}
+          onPointerEnter={() => handlePointerEnter('Cushion')}
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Insole_low_2.geometry} material={InsoleMaterial}
+          onClick={(e) => handleClick(e, 'Insole')}
           onPointerEnter={() => handlePointerEnter('Insole')}
-          onPointerLeave={handlePointerLeave}/>
-        <mesh geometry={nodes.Shoelace_low_2.geometry} material={laceMaterial_R}  onClick={(e) => handleClick(e, 'laces_r')}
-        onPointerEnter={() => handlePointerEnter('laces_r')}
-        onPointerLeave={handlePointerLeave}/>
-        <mesh geometry={nodes.Sole_low_2.geometry} material={soleMaterial_R} onClick={(e) => handleClick(e, 'sole_r')}
-        onPointerEnter={() => handlePointerEnter('sole_r')}
-        onPointerLeave={handlePointerLeave}/>
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Shoelace_low_2.geometry} material={laceMaterial_R}
+          onClick={(e) => handleClick(e, 'laces_r')}
+          onPointerEnter={() => handlePointerEnter('laces_r')}
+          onPointerLeave={handlePointerLeave} />
+        <mesh geometry={nodes.Sole_low_2.geometry} material={soleMaterial_R}
+          onClick={(e) => handleClick(e, 'sole_r')}
+          onPointerEnter={() => handlePointerEnter('sole_r')}
+          onPointerLeave={handlePointerLeave} />
         <mesh geometry={nodes.Superblok_low_2.geometry} material={materials.Seen_R} />
         <mesh geometry={nodes.Tibiae_s_low_2.geometry} material={materials.Seen_R} />
         <mesh geometry={nodes.Toe_low_2.geometry} material={materials.Seen_R} />
         <mesh geometry={nodes.Tongue_low_2.geometry} material={CushionMaterial} />
         <mesh geometry={nodes.Wamp_low_2.geometry} material={materials.Seen_R} />
-        <mesh geometry={nodes.Zig_low_2.geometry} material={shoeMaterial_R} onClick={(e) => handleClick(e, 'main_r')}
-        onPointerEnter={() => handlePointerEnter('main_r')}
-        onPointerLeave={handlePointerLeave}/>
+        <mesh geometry={nodes.Zig_low_2.geometry} material={shoeMaterial_R}
+          onClick={(e) => handleClick(e, 'main_r')}
+          onPointerEnter={() => handlePointerEnter('main_r')}
+          onPointerLeave={handlePointerLeave} />
       </group>
     </group>
-      </>
+    </>
   )
 }
 

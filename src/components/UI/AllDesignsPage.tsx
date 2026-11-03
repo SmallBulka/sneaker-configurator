@@ -1,10 +1,7 @@
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // если используете React Router
 import { useCustomization } from '../contexts/Cust';
 import DesignBanner from './DesignBanner/DesignBanner';
-
-
 
 interface AllDesignsPageProps {
   onBack: () => void;
@@ -12,9 +9,8 @@ interface AllDesignsPageProps {
 }
 
 export function AllDesignsPage({ onBack, onLoadDesign }: AllDesignsPageProps) {
-  // Добавляем loadDesign в деструктуризацию
   const { savedDesigns, deleteDesign, updateDesignName, loadDesign } = useCustomization();
-  const [filterModel, setFilterModel] = useState<'all' | 'seen' | 'SHOES' | 'Running Shoes'>('all');
+  const [filterModel, setFilterModel] = useState<'all' | 'seen' | 'SHOES' | 'sneaker'>('all');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'name'>('date');

@@ -9,7 +9,10 @@ export function SaveDesign() {
   const [designName, setDesignName] = useState('');
 
   const getModelDisplayName = () => {
-    return currentModel === 'seen' ? 'SEEN Model' : 'Running Shoes';
+    if (currentModel === 'seen') return 'SEEN Model';
+    if (currentModel === 'sneaker') return 'Red Fox';
+    if (currentModel === 'SHOES' || currentModel === 'shoes') return 'Running Shoes';
+    return currentModel;
   };
 
   const handleSave = () => {

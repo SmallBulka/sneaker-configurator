@@ -8,21 +8,32 @@ interface ColorPickerProps {
 }
 
 export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
-  const { setShoeColor, setLaceColor, setLaceColor_R,  setSoleColor, setSoleColor_R, setBackdropColor, setCushionColor, setInsoleColor, setShoeColor_R } = useCustomization();
+  const {
+    setShoeColor,
+    setLaceColor,
+    setLaceColor_R,
+    setSoleColor,
+    setSoleColor_R,
+    setBackdropColor,
+    setCushionColor,
+    setInsoleColor,
+    setShoeColor_R,
+  } = useCustomization();
 
   const colorPalette = [
-    '#000000', '#FFFFFF', '#FF0000', '#00FF00', '#0000FF', 
+    '#000000', '#FFFFFF', '#FF0000', '#00FF00', '#0000FF',
     '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500', '#800080',
     '#008000', '#800000', '#008080', '#FFC0CB', '#A52A2A',
-    '#404040', '#808080', '#C0C0C0', '#E0E0E0', '#FF6B6B'
+    '#404040', '#808080', '#C0C0C0', '#E0E0E0', '#FF6B6B',
   ];
 
   const handleColorClick = (color: string) => {
-    console.log(`Setting color ${color} for part: ${partType}`);
-    
     switch (partType) {
       case 'laces':
         setLaceColor(color);
+        break;
+      case 'laces_r':
+        setLaceColor_R(color);
         break;
       case 'sole':
         setSoleColor(color);
@@ -31,47 +42,27 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
         setSoleColor_R(color);
         break;
       case 'main':
-      default:
         setShoeColor(color);
         break;
       case 'main_r':
         setShoeColor_R(color);
         break;
-
-        case 'backdrop': 
-      setBackdropColor(color);
-
-    
-
-      break;
-      case 'laces_r':
-        setLaceColor_R(color);
+      case 'backdrop':
+        setBackdropColor(color);
         break;
       case 'Cushion':
         setCushionColor(color);
         break;
-        case 'Insole':
+      case 'Insole':
         setInsoleColor(color);
         break;
-      
-      
-
-        
+      default:
+        console.warn(`Unknown partType for color: ${partType}`);
+        break;
     }
-    
+
     onClose();
   };
-
-  // const getPartName = () => {
-  //   switch (partType) {
-  //     case 'laces': return 'шнурков';
-  //     case 'sole': return 'подошвы';
-  //     case 'backdrop': return 'задняя часть';
-  //     case 'Cushion': return 'комфорт';
-  //     case 'Insole': return 'стелька';
-  //     default: return 'основной части';
-  //   }
-  // };
 
   return (
     <div style={{
@@ -84,18 +75,17 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
       boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
       zIndex: 10000,
       minWidth: '280px',
-      // border: '2px solid #007bff'
     }}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: '15px',
         paddingBottom: '10px',
-        borderBottom: '1px solid #eee'
+        borderBottom: '1px solid #eee',
       }}>
         <h3 style={{ margin: 0, fontSize: '16px', color: '#333' }}>
-          Выберите цвет 
+          Выберите цвет
         </h3>
         <button
           onClick={onClose}
@@ -105,18 +95,18 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
             fontSize: '20px',
             cursor: 'pointer',
             color: '#666',
-            padding: '5px'
+            padding: '5px',
           }}
         >
           ✕
         </button>
       </div>
 
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(5, 1fr)', 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(5, 1fr)',
         gap: '10px',
-        marginBottom: '20px'
+        marginBottom: '20px',
       }}>
         {colorPalette.map((color) => (
           <div
@@ -129,7 +119,7 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
               borderRadius: '8px',
               cursor: 'pointer',
               border: '2px solid #ddd',
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'scale(1.1)';
@@ -148,12 +138,12 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
         <input
           type="color"
           onChange={(e) => handleColorClick(e.target.value)}
-          style={{ 
-            flex: 1, 
-            height: '40px', 
+          style={{
+            flex: 1,
+            height: '40px',
             border: '2px solid #ddd',
             borderRadius: '6px',
-            cursor: 'pointer'
+            cursor: 'pointer',
           }}
         />
         <button
@@ -165,7 +155,7 @@ export function ColorPicker({ partType, position, onClose }: ColorPickerProps) {
             border: 'none',
             borderRadius: '6px',
             cursor: 'pointer',
-            fontWeight: '500'
+            fontWeight: '500',
           }}
         >
           Отмена

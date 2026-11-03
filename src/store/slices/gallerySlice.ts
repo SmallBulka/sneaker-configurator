@@ -71,6 +71,7 @@ const gallerySlice = createSlice({
     },
 
     loadDemoGallery: (state) => {
+      if (state.publicDesigns.length > 0) return;
       state.publicDesigns = storageService.createDemoGallery();
       storageService.saveGallery(state.publicDesigns);
       state.featuredDesigns = state.publicDesigns.slice(0, 6);

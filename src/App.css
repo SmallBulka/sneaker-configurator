@@ -1,25 +1,68 @@
 .App {
-  max-width: 1280px;
-  margin: 0 auto;
-  /* padding: 2rem; */
+  width: 100%;
+  max-width: none;
+  margin: 0;
   text-align: center;
   background: #2b2b2b;
 }
-body {
-  font-family: 'Montserrat', sans-serif;
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 60px;
+  box-sizing: border-box;
+}
+
+#контакты-section {
+  width: 100%;
   background: #2b2b2b;
 }
 
-.logo {
+#услуги-section,
+#контакты-section,
+#главная-section {
+  scroll-margin-top: 88px;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: #2b2b2b;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 24px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 16px 12px;
+  }
+}
+
+/* Vite demo logo — не трогаем .logo из Header */
+.App-logo {
   height: 6em;
-  /* padding: 1.5em; */
   will-change: filter;
   transition: filter 300ms;
 }
-.logo:hover {
+.App-logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
-.logo.react:hover {
+.App-logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
 }
 
@@ -253,6 +296,10 @@ body {
 
 /* Адаптивность */
 @media (max-width: 768px) {
+  .home-page {
+    padding-top: 72px;
+  }
+
   .models-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
@@ -268,7 +315,36 @@ body {
   }
   
   .home-page__bottom-text {
-    padding: 25px;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .model-card__image {
+    height: 260px;
+  }
+
+  .configurator-panel {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-page {
+    padding-top: 56px;
+  }
+
+  .home-page__bottom-text {
+    padding: 16px;
+  }
+
+  .model-card__image {
+    height: 220px;
+  }
+
+  .home-page__title-card {
+    font-size: 1rem;
   }
 }
 

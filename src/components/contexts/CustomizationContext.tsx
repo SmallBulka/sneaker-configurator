@@ -1,35 +1,16 @@
 
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Texture } from 'three';
-import type { TextureSettings, CustomizationContextType } from "./CustomizationContext";
-import { CustomizationContext } from './Customization';
-interface SavedDesign {
-  id: string;
-  name: string;
-  model: string;
-  timestamp: Date;
-  customization: {
-    shoeColor: string;
-    shoeColor_R: string;
-    laceColor: string;
-    laceColor_R: string;
-    soleColor: string;
-    soleColor_R: string;
-    backdropColor: string;
-    CushionColor: string;
-    InsoleColor: string;
-  };
-}
+import {
+  CustomizationContext,
+  type TextureSettings,
+  type CustomizationContextType,
+  type SavedDesign,
+} from './Customization';
+
 interface CustomizationProviderProps {
   children: ReactNode;
-  savedDesigns: SavedDesign[];
-  saveCurrentDesign: (name: string) => void;
-  loadDesign: (design: SavedDesign) => void;
-  deleteDesign: (designId: string) => void;
-  updateDesignName: (designId: string, newName: string) => void;
-  getDesignsByModel: (model: string) => SavedDesign[];
-  getAllDesigns: () => SavedDesign[];
 }
 
 const originalShoeColor = 'original';
@@ -45,7 +26,7 @@ const originalInsoleColor = 'original';
 
 
 const defaultTextureSettings: TextureSettings = {
-  scale: 1.0,
+  scale: 0.42,
   offsetX: 0.0,
   offsetY: 0.0,
   rotation: 0.0,
@@ -68,7 +49,9 @@ export const CustomizationProvider: React.FC<CustomizationProviderProps> = ({ ch
   const [InsoleColor, setInsoleColor] = useState(originalInsoleColor);
   const [materialType, setMaterialType] = useState<'leather' | 'fabric' | 'suede' | 'original'>(originalMaterialType);
   const [customTexture, setCustomTexture] = useState<Texture | null>(null);
+  const [customTexture_R, setCustomTexture_R] = useState<Texture | null>(null);
   const [textureFile, setTextureFile] = useState<File | null>(null);
+  const [textureFile_R, setTextureFile_R] = useState<File | null>(null);
   const [textureSettings, setTextureSettings] = useState<TextureSettings>(defaultTextureSettings);
   const [textureSettings_R, setTextureSettings_R] = useState<TextureSettings>(defaultTextureSettings);
 const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
@@ -158,7 +141,15 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
 
   // Функция для обновления отдельных настроек
   const updateTextureSetting = useCallback((key: keyof TextureSettings, value: number) => {
-    setTextureSettings(prev => ({
+    setTextureSettings((prev: TextureSettings) => ({
+      ...prev,
+      [key]: value
+    }));
+    setIsCustomized(true);
+  }, []);
+
+  const updateTextureSetting_R = useCallback((key: keyof TextureSettings, value: number) => {
+    setTextureSettings_R((prev: TextureSettings) => ({
       ...prev,
       [key]: value
     }));
@@ -168,8 +159,8 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
 
 
   const handleModelChange = useCallback((model: string) => {
-    setCurrentModel(model);
-    // Здесь можно добавить логику загрузки сохраненных настроек для каждой модели
+    const normalized = model.toLowerCase() === 'shoes' ? 'SHOES' : model;
+    setCurrentModel(normalized);
   }, []);
 
 
@@ -225,10 +216,18 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
     setIsCustomized(true);
   }, []);
 
-
+  const setCustomTexture_R_Custom = useCallback((texture: Texture | null) => {
+    setCustomTexture_R(texture);
+    setIsCustomized(true);
+  }, []);
 
   const setTextureFileCustom = useCallback((file: File | null) => {
     setTextureFile(file);
+    setIsCustomized(true);
+  }, []);
+
+  const setTextureFile_R_Custom = useCallback((file: File | null) => {
+    setTextureFile_R(file);
     setIsCustomized(true);
   }, []);
 
@@ -250,26 +249,26 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
     // Сбрасываем материал к оригинальному
     setMaterialType(originalMaterialType);
     
-    // Удаляем кастомную текстуру
+    // Удаляем кастомные текстуры
     if (customTexture) {
       customTexture.dispose();
     }
+    if (customTexture_R) {
+      customTexture_R.dispose();
+    }
     setCustomTexture(null);
+    setCustomTexture_R(null);
     setTextureFile(null);
-    
+    setTextureFile_R(null);
+    setTextureSettings(defaultTextureSettings);
+    setTextureSettings_R(defaultTextureSettings);
 
-    
-    // Сбрасываем настройки текстуры
-
-    
     // Сбрасываем флаг кастомизации
     setIsCustomized(false);
-    
-    console.log('🎯 Вся кастомизация сброшена! Возврат к оригинальной модели.');
-  }, [customTexture]);
+  }, [customTexture, customTexture_R]);
   
 
-  const value: CustomizationContextType = {
+  const value = useMemo<CustomizationContextType>(() => ({
     currentModel,
     setCurrentModel: handleModelChange,
     availableModels,
@@ -286,12 +285,15 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
     setMaterialType: setMaterialTypeCustom,
     customTexture,
     setCustomTexture: setCustomTextureCustom,
-
+    customTexture_R,
+    setCustomTexture_R: setCustomTexture_R_Custom,
     textureFile,
     setTextureFile: setTextureFileCustom,
-
+    textureFile_R,
+    setTextureFile_R: setTextureFile_R_Custom,
     textureSettings_R,
     setTextureSettings_R,
+    updateTextureSetting_R,
     textureSettings,
     setTextureSettings,
     updateTextureSetting,
@@ -313,8 +315,51 @@ const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
     updateDesignName,
     getDesignsByModel,
     getAllDesigns,
-
-  };
+  }), [
+    currentModel,
+    handleModelChange,
+    isCustomized,
+    shoeColor,
+    setShoeColorCustom,
+    shoeColor_R,
+    setShoeColor_R_Custom,
+    laceColor,
+    setLaceColorCustom,
+    laceColor_R,
+    setLaceColor_R_Custom,
+    materialType,
+    setMaterialTypeCustom,
+    customTexture,
+    setCustomTextureCustom,
+    customTexture_R,
+    setCustomTexture_R_Custom,
+    textureFile,
+    setTextureFileCustom,
+    textureFile_R,
+    setTextureFile_R_Custom,
+    textureSettings_R,
+    textureSettings,
+    updateTextureSetting,
+    updateTextureSetting_R,
+    resetAll,
+    soleColor,
+    setSoleColorCustom,
+    soleColor_R,
+    setSoleColor_R_Custom,
+    backdropColor,
+    setBackdropColorCustom,
+    CushionColor,
+    setCushionColorCustom,
+    InsoleColor,
+    setInsoleColorCustom,
+    savedDesigns,
+    saveCurrentDesign,
+    loadDesign,
+    deleteDesign,
+    updateDesignName,
+    getDesignsByModel,
+    getAllDesigns,
+  ]);
 
   return (
     <CustomizationContext.Provider value={value}>

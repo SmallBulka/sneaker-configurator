@@ -1,19 +1,29 @@
 // pages/CustomizerPage.tsx
 import { Canvas } from '@react-three/fiber';
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ModelPreloader } from './UI/ModelPreloader';
 import Expereints from './Expereints';
 import Configurator from './Configurator';
 import { ColorPicker } from './Scene3D/ColorPicker';
 import { useCustomization } from './contexts/Cust';
 import TextureUploader from './PresetSelector/TextureUploader';
-import TextureControls from './PresetSelector/TextureControls';
-
+import TextureControls, { TexturePreviewHud } from './PresetSelector/TextureControls';
 
 interface CustomizerPageProps {
   model: string;
   onBack: () => void;
+}
+
+const MODELS_CONFIG: Record<string, { showTexture: boolean; showColors: boolean }> = {
+  seen: { showTexture: true, showColors: true },
+  SHOES: { showTexture: true, showColors: true },
+  shoes: { showTexture: true, showColors: true },
+  sneaker: { showTexture: false, showColors: true },
+};
+
+function normalizeModelId(model: string) {
+  if (model.toLowerCase() === 'shoes') return 'SHOES';
+  return model;
 }
 
 export function CustomizerPage({ model, onBack }: CustomizerPageProps) {
@@ -22,53 +32,48 @@ export function CustomizerPage({ model, onBack }: CustomizerPageProps) {
     position: { x: number; y: number };
     partType: string;
   } | null>(null);
-  const { setCurrentModel, currentModel } = useCustomization();
-    const {  customTexture} = useCustomization();
+  const { setCurrentModel, currentModel, customTexture, customTexture_R } = useCustomization();
 
-  // Устанавливаем выбранную модель в контекст при загрузке страницы
   useEffect(() => {
-    console.log('🔄 Setting model in context:', model);
-    setCurrentModel(model);
+    setCurrentModel(normalizeModelId(model));
   }, [model, setCurrentModel]);
-const MODELS_CONFIG = {
-  'SEEN': { showTexture: true, showColors: true },
-  'SHOES': { showTexture: true, showColors: true },
-  'Model': { showTexture: false, showColors: true }, // скрыть текстуры
-  'sneaker': { showTexture: false, showColors: true }, // скрыть текстуры
-};
 
-const modelConfig = MODELS_CONFIG[currentModel] || { 
-    showTexture: true, 
-    showColors: true 
-  };
-  return (
-<div className='App-canvas'>
-  <Canvas dpr={[1, 2]}>
-    <color attach="background" args={['#f0f0f0']} />
-    <ModelPreloader />
-    <Expereints 
-      currentModel={currentModel} 
-      onPartClick={(data) => setColorPicker({
+  const handlePartClick = useCallback(
+    (data: { position: { x: number; y: number }; partType: string }) => {
+      setColorPicker({
         visible: true,
         position: data.position,
-        partType: data.partType
-      })} 
-    />
+        partType: data.partType,
+      });
+    },
+    []
+  );
 
-  </Canvas>
-    {modelConfig.showTexture && (<div className="configurator-texture">
-  {/* Загрузчик текстур */}
-        <TextureUploader />
-        {/* Загрузчик текстур */}
-              {/* Управление текстурой (только если есть текстура) */}
-              {customTexture && <TextureControls />}
-              </div>
-    )}
-  {/* Плавающая панель */}
-  <div className="floating-configurator">
-    <Configurator />
-  </div>
-      {/* Color Picker */}
+  const modelConfig = MODELS_CONFIG[currentModel] || {
+    showTexture: true,
+    showColors: true,
+  };
+
+  return (
+    <div className="App-canvas">
+      <button type="button" className="customizer-back-btn" onClick={onBack}>
+        ← Назад
+      </button>
+      <Canvas dpr={[1, 2]}>
+        <color attach="background" args={['#f0f0f0']} />
+        <ModelPreloader />
+        <Expereints currentModel={currentModel} onPartClick={handlePartClick} />
+      </Canvas>
+      {modelConfig.showTexture && (
+        <div className="configurator-texture">
+          <TextureUploader />
+          {(customTexture || customTexture_R) && <TextureControls />}
+        </div>
+      )}
+      <div className="floating-configurator">
+        <Configurator />
+      </div>
+      {(customTexture || customTexture_R) && <TexturePreviewHud />}
       {colorPicker && colorPicker.visible && (
         <ColorPicker
           partType={colorPicker.partType}

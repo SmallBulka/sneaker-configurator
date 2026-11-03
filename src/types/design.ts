@@ -30,6 +30,23 @@ export interface DesignConfig {
   style: 'street' | 'sport' | 'luxury' | 'art';
   createdAt: Date;
   updatedAt: Date;
+  editor?: {
+    modelId: string;
+    partColors: Record<string, string>;
+    prints: Array<{
+      id: string;
+      partId: string;
+      side: 'outer' | 'inner';
+      image: string;
+      name: string;
+      offsetU: number;
+      offsetV: number;
+      scale: number;
+      scaleX?: number;
+      scaleY?: number;
+      rotation: number;
+    }>;
+  };
 }
 
 export interface GalleryDesign extends DesignConfig {

@@ -4,7 +4,7 @@ Command: npx gltfjsx@6.5.3 public/models/model.glb -t
 */
 
 import * as THREE from 'three'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { type GLTF } from 'three-stdlib'
 import { useCustomization } from './contexts/Cust'
@@ -75,39 +75,12 @@ export function Model({ onPartClick }: ShoesProps) {
       
       const { 
         shoeColor, 
-        textureSettings,
-        customTexture,
         laceColor,
         soleColor,
         shoeColor_R,
         soleColor_R,
         laceColor_R,
-
-    
       } = useCustomization();
-    
-      // Простой материал с динамическим цветом
-      const getMaterial = (color: string, isHovered: boolean) => {
-  //         if (!materials?['Main ']) {
-  //   return null; // или возвращаем материал по умолчанию
-  // }
-        const material = materials['Main '].clone();
-        
-        if (color !== 'original') {
-          material.color.set(color);
-        }
-        
-        if (isHovered) {
-          material.emissive.set(0x00ff00);
-          material.emissiveIntensity = 0.3;
-        } else {
-          material.emissive.set(0x000000);
-          material.emissiveIntensity = 0;
-        }
-        
-        material.needsUpdate = true;
-        return material;
-      };
     
       const handleClick = (event: any, partType: string) => {
         event.stopPropagation();
@@ -133,8 +106,6 @@ const laceMaterial = useMemo(() => {
     
   } else {
     // Оригинальный материал
-        material.map = null; // ← ДОБАВЬТЕ ЭТУ СТРОКУ
-    material.color.set(laceColor);
     return materials['Main '];
 
   }
@@ -182,8 +153,6 @@ const shoeMaterial = useMemo(() => {
 }, [
   shoeColor, 
   materials,
-  customTexture, 
-  textureSettings, 
   hoveredPart
 ]);
 const soleMaterial = useMemo(() => {
@@ -202,14 +171,12 @@ const soleMaterial = useMemo(() => {
     
   } else {
     // Оригинальный материал
-        material.map = null; // ← ДОБАВЬТЕ ЭТУ СТРОКУ
-    material.color.set(soleColor);
     return materials['Main '];
 
   }
   
   // Подсветка при наведении
-  if (hoveredPart === 'soles') {
+  if (hoveredPart === 'sole') {
     material.emissive.set(0x00ff00);
     material.emissiveIntensity = 0.3;
   } else {
@@ -272,8 +239,6 @@ const soleMaterial_R = useMemo(() => {
     
   } else {
     // Оригинальный материал
-        material.map = null; // ← ДОБАВЬТЕ ЭТУ СТРОКУ
-    material.color.set(soleColor_R);
     return materials['Main '];
 
   }
@@ -291,29 +256,23 @@ const soleMaterial_R = useMemo(() => {
   return material;
   }, [soleColor_R, materials, hoveredPart]);
 
-const InsoleMaterial = useMemo(() => {
+const laceMaterial_R = useMemo(() => {
+  if (laceColor_R === 'original' && hoveredPart !== 'laces_r') {
+    return materials['Main '];
+  }
+
   const material = materials['Main '].clone();
   
   if (laceColor_R !== 'original') {
-    // Режим цвета - сбрасываем ВСЕ текстуры
     material.map = null;
     material.alphaMap = null;
     material.bumpMap = null;
     material.normalMap = null;
     material.roughnessMap = null;
     material.metalnessMap = null;
-    
     material.color.set(laceColor_R);
-    
-  } else {
-    // Оригинальный материал
-        material.map = null; // ← ДОБАВЬТЕ ЭТУ СТРОКУ
-    material.color.set(laceColor_R);
-    return materials['Main '];
-
   }
   
-  // Подсветка при наведении
   if (hoveredPart === 'laces_r') {
     material.emissive.set(0x00ff00);
     material.emissiveIntensity = 0.3;
@@ -354,7 +313,7 @@ const InsoleMaterial = useMemo(() => {
         onPointerEnter={() => handlePointerEnter('sole')}
         onPointerLeave={handlePointerLeave} />
         
-      <mesh geometry={nodes.Back_Top_.geometry} material={InsoleMaterial} position={[0.09, 0.86, 1.074]} rotation={[Math.PI, -0.263, Math.PI]} 
+      <mesh geometry={nodes.Back_Top_.geometry} material={laceMaterial} position={[0.09, 0.86, 1.074]} rotation={[Math.PI, -0.263, Math.PI]} 
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
@@ -373,7 +332,7 @@ const InsoleMaterial = useMemo(() => {
         onPointerEnter={() => handlePointerEnter('sole')}
         onPointerLeave={handlePointerLeave} />
 
-      <mesh geometry={nodes.Inserts.geometry} material={InsoleMaterial} position={[-0.363, 0.238, 1.113]} rotation={[Math.PI, -0.343, Math.PI]} 
+      <mesh geometry={nodes.Inserts.geometry} material={laceMaterial} position={[-0.363, 0.238, 1.113]} rotation={[Math.PI, -0.343, Math.PI]} 
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
@@ -402,7 +361,7 @@ const InsoleMaterial = useMemo(() => {
 
 
         
-      <mesh geometry={nodes.Nike_.geometry} material={InsoleMaterial} position={[-0.194, -0.155, 1.081]} rotation={[Math.PI / 2, 0, -Math.PI]}
+      <mesh geometry={nodes.Nike_.geometry} material={laceMaterial} position={[-0.194, -0.155, 1.081]} rotation={[Math.PI / 2, 0, -Math.PI]}
       onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave}  />
@@ -416,7 +375,7 @@ const InsoleMaterial = useMemo(() => {
         onPointerLeave={handlePointerLeave} />
       <mesh geometry={nodes.Tongue.geometry} material={shoeMaterial} position={[-0.952, 0.44, 1.227]} rotation={[Math.PI / 2, -1.019, Math.PI / 2]} />
 
-      <mesh geometry={nodes.Top_Round_.geometry} material={InsoleMaterial} position={[-0.027, 1.026, 1.086]} rotation={[Math.PI, -0.263, Math.PI]}
+      <mesh geometry={nodes.Top_Round_.geometry} material={laceMaterial} position={[-0.027, 1.026, 1.086]} rotation={[Math.PI, -0.263, Math.PI]}
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave}  />
@@ -440,62 +399,68 @@ const InsoleMaterial = useMemo(() => {
         onPointerLeave={handlePointerLeave} />
 
 
-      <mesh geometry={nodes.Back_Top_001.geometry} material={InsoleMaterial} position={[0.122, 0.86, -1.074]} rotation={[-Math.PI, 0.263, 0]} scale={-1} 
+      <mesh geometry={nodes.Back_Top_001.geometry} material={laceMaterial_R} position={[0.122, 0.86, -1.074]} rotation={[-Math.PI, 0.263, 0]} scale={-1} 
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
 
 
 
-      <mesh geometry={nodes.Central_001.geometry} material={shoeMaterial} position={[-0.476, -0.231, -1.185]} rotation={[-Math.PI, 0.343, 0]} scale={-1} onClick={(e) => handleClick(e, 'main')}
-        onPointerEnter={() => handlePointerEnter('main')}
+      <mesh geometry={nodes.Central_001.geometry} material={shoeMaterial_R} position={[-0.476, -0.231, -1.185]} rotation={[-Math.PI, 0.343, 0]} scale={-1} onClick={(e) => handleClick(e, 'main_r')}
+        onPointerEnter={() => handlePointerEnter('main_r')}
         onPointerLeave={handlePointerLeave} />
       <mesh geometry={nodes.Circle001.geometry} material={materials['Main ']} position={[-2.256, -1.256, -0.921]} rotation={[-Math.PI / 2, 0, 1.089]} scale={-1} />
-      <mesh geometry={nodes.Down_With_Holes001.geometry} material={soleMaterial} position={[-1.795, -0.393, -1.304]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
-      onClick={(e) => handleClick(e, 'sole')}
-        onPointerEnter={() => handlePointerEnter('sole')}
+      <mesh geometry={nodes.Down_With_Holes001.geometry} material={soleMaterial_R} position={[-1.795, -0.393, -1.304]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
+      onClick={(e) => handleClick(e, 'sole_r')}
+        onPointerEnter={() => handlePointerEnter('sole_r')}
         onPointerLeave={handlePointerLeave} />
-      <mesh geometry={nodes.Front_part_001.geometry} material={soleMaterial} position={[-2.556, -0.701, -1.204]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
-      onClick={(e) => handleClick(e, 'sole')}
-        onPointerEnter={() => handlePointerEnter('sole')}
+      <mesh geometry={nodes.Front_part_001.geometry} material={soleMaterial_R} position={[-2.556, -0.701, -1.204]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
+      onClick={(e) => handleClick(e, 'sole_r')}
+        onPointerEnter={() => handlePointerEnter('sole_r')}
         onPointerLeave={handlePointerLeave} />
-      <mesh geometry={nodes.Front_With_Holes001.geometry} material={shoeMaterial} position={[-2.573, -0.469, -1.214]} rotation={[-Math.PI, Math.PI / 2, 0]} scale={-1} />
+      <mesh geometry={nodes.Front_With_Holes001.geometry} material={shoeMaterial_R} position={[-2.573, -0.469, -1.214]} rotation={[-Math.PI, Math.PI / 2, 0]} scale={-1}
+        onClick={(e) => handleClick(e, 'main_r')}
+        onPointerEnter={() => handlePointerEnter('main_r')}
+        onPointerLeave={handlePointerLeave} />
       
-      <mesh geometry={nodes.Inserts001.geometry} material={InsoleMaterial} position={[-0.331, 0.238, -1.113]} rotation={[-Math.PI, 0.343, 0]} scale={-1} 
+      <mesh geometry={nodes.Inserts001.geometry} material={laceMaterial_R} position={[-0.331, 0.238, -1.113]} rotation={[-Math.PI, 0.343, 0]} scale={-1} 
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
 
       <mesh geometry={nodes.Label_Back001.geometry} material={materials['Material.001']} position={[-0.622, 1.025, -1.161]} rotation={[-Math.PI / 2, 1.019, -Math.PI / 2]} scale={-1} />
-      <mesh geometry={nodes.Label_Front001.geometry} material={soleMaterial} position={[-0.677, 1.263, -1.21]} rotation={[-1.6, 0.914, -1.54]} scale={-1} 
-      onClick={(e) => handleClick(e, 'sole')}
-        onPointerEnter={() => handlePointerEnter('sole')}
+      <mesh geometry={nodes.Label_Front001.geometry} material={soleMaterial_R} position={[-0.677, 1.263, -1.21]} rotation={[-1.6, 0.914, -1.54]} scale={-1} 
+      onClick={(e) => handleClick(e, 'sole_r')}
+        onPointerEnter={() => handlePointerEnter('sole_r')}
         onPointerLeave={handlePointerLeave} />
       <mesh geometry={nodes.Logo001.geometry} material={soleMaterial_R} position={[-0.065, 0.51, -1.739]} rotation={[-0.11, -0.21, 2.783]} scale={-1} 
                  onClick={(e) => handleClick(e, 'sole_r')}
         onPointerEnter={() => handlePointerEnter('sole_r')}
         onPointerLeave={handlePointerLeave}/>
       
-      <mesh geometry={nodes.Main_sole001.geometry} material={soleMaterial} position={[-1.323, -1.233, -1.137]} rotation={[-Math.PI / 2, 0, 1.089]} scale={-1} 
-      onClick={(e) => handleClick(e, 'sole')}
-        onPointerEnter={() => handlePointerEnter('sole')}
+      <mesh geometry={nodes.Main_sole001.geometry} material={soleMaterial_R} position={[-1.323, -1.233, -1.137]} rotation={[-Math.PI / 2, 0, 1.089]} scale={-1} 
+      onClick={(e) => handleClick(e, 'sole_r')}
+        onPointerEnter={() => handlePointerEnter('sole_r')}
         onPointerLeave={handlePointerLeave} />
-      <mesh geometry={nodes.Middle_With_Holes001.geometry} material={soleMaterial} position={[-0.95, 0.385, -1.193]} rotation={[-Math.PI / 2, -0.595, 0]} scale={-1} />
+      <mesh geometry={nodes.Middle_With_Holes001.geometry} material={soleMaterial_R} position={[-0.95, 0.385, -1.193]} rotation={[-Math.PI / 2, -0.595, 0]} scale={-1} />
 
-      <mesh geometry={nodes.Nike_001.geometry} material={InsoleMaterial} position={[-0.161, -0.155, -1.081]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
+      <mesh geometry={nodes.Nike_001.geometry} material={laceMaterial_R} position={[-0.161, -0.155, -1.081]} rotation={[-Math.PI / 2, 0, 0]} scale={-1} 
             onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
       
       <mesh geometry={nodes.Nike_Logo001.geometry} material={materials['Main ']} position={[-1.098, -1.255, -1.283]} rotation={[-Math.PI / 2, 0, 1.089]} scale={-1} />
       <mesh geometry={nodes.Seams001.geometry} material={materials['Main ']} position={[-1.31, -0.908, -1.16]} rotation={[1.571, 0.024, 1.571]} scale={-0.04} />
-      <mesh geometry={nodes.Shoelace001.geometry} material={laceMaterial} position={[-1.341, 0.202, -1.214]} rotation={[Math.PI, -1.562, 0]} scale={-1}   onClick={(e) => handleClick(e, 'laces')}
-        onPointerEnter={() => handlePointerEnter('laces')}
+      <mesh geometry={nodes.Shoelace001.geometry} material={laceMaterial_R} position={[-1.341, 0.202, -1.214]} rotation={[Math.PI, -1.562, 0]} scale={-1}   onClick={(e) => handleClick(e, 'laces_r')}
+        onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} />
-      <mesh geometry={nodes.Tongue001.geometry} material={shoeMaterial} position={[-0.919, 0.44, -1.227]} rotation={[-Math.PI / 2, 1.019, -Math.PI / 2]} scale={-1} />
+      <mesh geometry={nodes.Tongue001.geometry} material={shoeMaterial_R} position={[-0.919, 0.44, -1.227]} rotation={[-Math.PI / 2, 1.019, -Math.PI / 2]} scale={-1}
+        onClick={(e) => handleClick(e, 'main_r')}
+        onPointerEnter={() => handlePointerEnter('main_r')}
+        onPointerLeave={handlePointerLeave} />
 
 
-      <mesh geometry={nodes.Top_Round_001.geometry} material={InsoleMaterial} position={[0.005, 1.026, -1.086]} rotation={[-Math.PI, 0.263, 0]} scale={-1} 
+      <mesh geometry={nodes.Top_Round_001.geometry} material={laceMaterial_R} position={[0.005, 1.026, -1.086]} rotation={[-Math.PI, 0.263, 0]} scale={-1} 
       onClick={(e) => handleClick(e, 'laces_r')}
         onPointerEnter={() => handlePointerEnter('laces_r')}
         onPointerLeave={handlePointerLeave} 
@@ -509,9 +474,9 @@ const InsoleMaterial = useMemo(() => {
       onClick={(e) => handleClick(e, 'main_r')}
         onPointerEnter={() => handlePointerEnter('main_r')}
         onPointerLeave={handlePointerLeave} />
-      <mesh geometry={nodes.Under_feet.geometry} material={shoeMaterial_R} position={[-1.202, -0.931, 1.126]} rotation={[0, -Math.PI / 2, 0]} 
-      onClick={(e) => handleClick(e, 'main_r')}
-        onPointerEnter={() => handlePointerEnter('main_r')}
+      <mesh geometry={nodes.Under_feet.geometry} material={shoeMaterial} position={[-1.202, -0.931, 1.126]} rotation={[0, -Math.PI / 2, 0]} 
+      onClick={(e) => handleClick(e, 'main')}
+        onPointerEnter={() => handlePointerEnter('main')}
         onPointerLeave={handlePointerLeave} />
 
       <mesh geometry={nodes.Under_Sole_Plate001.geometry} material={materials['Main ']} position={[-1.245, -1.193, -1.176]} rotation={[-Math.PI / 2, 0, 1.089]} scale={-1} />
